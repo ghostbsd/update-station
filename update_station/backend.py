@@ -265,8 +265,8 @@ def parse_version(version: str) -> tuple:
     Parse a GhostBSD version string into the components that order it.
 
     The format is MAJOR.MINOR[.PATCH] followed by the train letter (R release, S stable,
-    C current), the FreeBSD major.minor version and an optional patch level or pre-release
-    stage. The package version uses "." before the train letter because pkg only compares
+    C current), the FreeBSD major.minor version and an optional patch level (p) or pre-release
+    stage (a or b). The package version uses "." before the train letter because pkg only compares
     what follows the last "-", while /etc/version may keep the "-".
 
     The tuple sorts the way pkg version -t does: a missing PATCH is -1, below any number,
@@ -280,7 +280,7 @@ def parse_version(version: str) -> tuple:
              freebsd_minor), or an empty tuple if the string does not match the expected format.
     """
     match = re.fullmatch(
-        r'(\d+)\.(\d+)(?:\.(\d+))?[-.]([RSC])(\d+)\.(\d+)(?:(?:a|b|rc|p)\d+)?',
+        r'(\d+)\.(\d+)(?:\.(\d+))?[-.]([RSC])(\d+)\.(\d+)(?:[abp]\d+)?',
         version.strip(),
         re.IGNORECASE,
     )

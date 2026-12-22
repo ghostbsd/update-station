@@ -23,14 +23,13 @@ class ParseVersionTest(unittest.TestCase):
     def test_prerelease_suffixes(self):
         self.assertEqual(parse_version('26.2-R15.1a1'), (26, 2, -1, 'R', 15, 1))
         self.assertEqual(parse_version('26.2-R15.1b1'), (26, 2, -1, 'R', 15, 1))
-        self.assertEqual(parse_version('26.2-R15.1rc2'), (26, 2, -1, 'R', 15, 1))
 
     def test_legacy_month_release(self):
         self.assertEqual(parse_version('25.02-R14.3p8'), (25, 2, -1, 'R', 14, 3))
 
     def test_package_version_with_dot(self):
         self.assertEqual(parse_version('26.3.R15.1p6'), (26, 3, -1, 'R', 15, 1))
-        self.assertEqual(parse_version('26.4.R15.1rc1'), (26, 4, -1, 'R', 15, 1))
+        self.assertEqual(parse_version('27.1.R15.2a1'), (27, 1, -1, 'R', 15, 2))
 
     def test_three_number_version(self):
         self.assertEqual(parse_version('26.3.1.R15.1p6'), (26, 3, 1, 'R', 15, 1))
@@ -54,6 +53,7 @@ class ParseVersionTest(unittest.TestCase):
         self.assertEqual(parse_version('26.1-R15.0x1'), ())
         self.assertEqual(parse_version('26.1-R15.0p13 extra'), ())
         self.assertEqual(parse_version('26.3.1.X15.1p6'), ())
+        self.assertEqual(parse_version('26.2-R15.1rc2'), ())
         self.assertEqual(parse_version('26.3.1.2.R15.1p6'), ())
 
 
@@ -61,8 +61,8 @@ class OldFormatTest(unittest.TestCase):
     """Two-number versions, in the dash and the dot form, keep their old results."""
 
     OLD_VERSIONS = (
-        '25.02-R14.3p8', '26.1-R15.0p13', '26.2-R15.1', '26.2-R15.1a1', '26.2-R15.1b1', '26.2-R15.1rc2',
-        '26.2-R15.1p2', '26.3-R15.1p5', '26.3.R15.1p6', '26.3.R15.1p8', '26.4.R15.1rc1', '27.1-R15.1p9',
+        '25.02-R14.3p8', '26.1-R15.0p13', '26.2-R15.1', '26.2-R15.1a1', '26.2-R15.1b1',
+        '26.2-R15.1p2', '26.3-R15.1p5', '26.3.R15.1p6', '26.3.R15.1p8', '27.1-R15.1p9',
         '27.1.R15.2a1',
     )
 
