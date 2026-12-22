@@ -271,7 +271,8 @@ def parse_version(version: str) -> tuple:
 
     The tuple sorts the way pkg version -t does: a missing PATCH is -1, below any number,
     so 26.3.R15.1p6 < 26.3.0.R15.1p6 < 26.3.1.R15.1p6, and the train letter is compared
-    before the FreeBSD version, C < R < S.
+    before the FreeBSD version, C < R < S. The FreeBSD patch level and pre-release stage
+    are left out, because they never change the upgrade type.
 
     :param version: The version string (e.g., "26.1-R15.0p13", "26.3.R15.1p6", "26.3.1.R15.1p6").
 

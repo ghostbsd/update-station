@@ -83,7 +83,8 @@ class VersionOrderTest(unittest.TestCase):
 
     def test_pkg_examples(self):
         self.assert_older('26.2.R15.1p6', '26.3.1.R15.1p6')
-        self.assertEqual(parse_version('26.3.1.R15.1p6'), parse_version('26.3.1.R15.1p6'))
+        self.assertEqual(parse_version('26.3.1.R15.1p6'), (26, 3, 1, 'R', 15, 1))
+        self.assertEqual(parse_version('26.3.1.R15.1p6'), parse_version('26.3.1-R15.1p6'))
         self.assert_older('26.3.R15.1p6', '26.3.1.R15.1p6')
         self.assert_older('26.3.2.R15.1p6', '26.3.12.R15.1p6')
         self.assert_older('26.3.2.R15.1p6', '26.12.12.R15.1p6')
