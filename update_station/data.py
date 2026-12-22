@@ -24,7 +24,7 @@ class Data:
         update_started: Boolean that indicates if the application has started updating the system.
         updating: Boolean that prevents a second update while the update window or an update is open.
         upgrade_type: String that indicates the kind of upgrade installed in a new boot environment:
-            'major' (FreeBSD ABI change), 'minor' (FreeBSD minor release change),
+            'major' (FreeBSD ABI change), 'minor' (FreeBSD minor release or train change),
             'release' (GhostBSD release change only) or 'none' for in-place package updates.
         username: String that indicates the username of the user that is running the update-station.
     """
@@ -59,7 +59,7 @@ class Data:
     @classmethod
     def force_reinstall(cls) -> bool:
         """
-        Check if every package must be reinstalled because the FreeBSD version changes.
+        Check if every package must be reinstalled because the FreeBSD version or the train changes.
 
         :return: True for major and minor upgrades, False otherwise.
         """
