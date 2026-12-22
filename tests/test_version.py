@@ -57,6 +57,24 @@ class ParseVersionTest(unittest.TestCase):
         self.assertEqual(parse_version('26.3.1.2.R15.1p6'), ())
 
 
+class OldFormatTest(unittest.TestCase):
+    """Two-number versions, in the dash and the dot form, keep their old results."""
+
+    OLD_VERSIONS = (
+        '25.02-R14.3p8', '26.1-R15.0p13', '26.2-R15.1', '26.2-R15.1a1', '26.2-R15.1b1', '26.2-R15.1rc2',
+        '26.2-R15.1p2', '26.3-R15.1p5', '26.3.R15.1p6', '26.3.R15.1p8', '26.4.R15.1rc1', '27.1-R15.1p9',
+        '27.1.R15.2a1',
+    )
+
+    def test_old_versions_still_parse(self):
+        for version in self.OLD_VERSIONS:
+            self.assertEqual(parse_version(version)[2:4], (-1, 'R'), version)
+
+    def test_old_pairs_keep_their_order(self):
+        for older, newer in zip(self.OLD_VERSIONS, self.OLD_VERSIONS[1:]):
+            self.assertLessEqual(parse_version(older), parse_version(newer), f'{older} <= {newer}')
+
+
 class VersionOrderTest(unittest.TestCase):
     """parse_version() must order versions the way pkg version -t does."""
 
@@ -111,6 +129,12 @@ class ClassifyUpgradeTest(unittest.TestCase):
 
     def test_train_change(self):
         self.assertEqual(classify_upgrade('27.0.0.R15.1p6', '27.0.0.S15.1p6'), 'minor')
+
+    def test_old_format_to_three_numbers(self):
+        self.assertEqual(classify_upgrade('26.1-R15.0p13', '26.3.1.R15.1p6'), 'minor')
+        self.assertEqual(classify_upgrade('26.2-R15.1p6', '26.3.1.R15.1p6'), 'release')
+        self.assertEqual(classify_upgrade('26.3-R15.1p8', '26.3.1.R15.1p8'), 'none')
+        self.assertEqual(classify_upgrade('25.02-R14.3p8', '26.3.1.R15.1p8'), 'minor')
 
     def test_ghostbsd_year_change(self):
         self.assertEqual(classify_upgrade('26.3-R15.1p9', '27.1-R15.1p9'), 'release')
