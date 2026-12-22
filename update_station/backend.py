@@ -262,20 +262,38 @@ def get_installed_version() -> str:
 
 def parse_version(version: str) -> tuple:
     """
-    Parse a GhostBSD version string into its numeric components.
+    Parse a GhostBSD version string into the components that order it.
 
-    The package version uses "." before the "R" because pkg only compares what follows the
-    last "-", while /etc/version keeps the "-".
+    The format is MAJOR.MINOR[.PATCH] followed by the train letter (R release, S stable,
+    C current), the FreeBSD major.minor version and an optional patch level or pre-release
+    stage. The package version uses "." before the train letter because pkg only compares
+    what follows the last "-", while /etc/version may keep the "-".
 
-    :param version: The version string (e.g., "26.1-R15.0p13", "26.3.R15.1p6").
+    The tuple sorts the way pkg version -t does: a missing PATCH is -1, below any number,
+    so 26.3.R15.1p6 < 26.3.0.R15.1p6 < 26.3.1.R15.1p6, and the train letter is compared
+    before the FreeBSD version, C < R < S.
 
-    :return: A tuple of (ghostbsd_major, ghostbsd_minor, freebsd_major, freebsd_minor),
-             or an empty tuple if the string does not match the expected format.
+    :param version: The version string (e.g., "26.1-R15.0p13", "26.3.R15.1p6", "26.3.1.R15.1p6").
+
+    :return: A tuple of (ghostbsd_major, ghostbsd_minor, ghostbsd_patch, train, freebsd_major,
+             freebsd_minor), or an empty tuple if the string does not match the expected format.
     """
-    match = re.fullmatch(r'(\d+)\.(\d+)[-.]R(\d+)\.(\d+)(?:(?:a|b|rc|p)\d+)?', version.strip())
+    match = re.fullmatch(
+        r'(\d+)\.(\d+)(?:\.(\d+))?[-.]([RSC])(\d+)\.(\d+)(?:(?:a|b|rc|p)\d+)?',
+        version.strip(),
+        re.IGNORECASE,
+    )
     if not match:
         return ()
-    return tuple(int(group) for group in match.groups())
+    major, minor, patch, train, freebsd_major, freebsd_minor = match.groups()
+    return (
+        int(major),
+        int(minor),
+        int(patch) if patch is not None else -1,
+        train.upper(),
+        int(freebsd_major),
+        int(freebsd_minor),
+    )
 
 
 def classify_upgrade(installed: str, remote: str) -> str:
@@ -288,14 +306,15 @@ def classify_upgrade(installed: str, remote: str) -> str:
     :param installed: The installed version string (e.g., "26.1-R15.0p13").
     :param remote: The repository version string (e.g., "26.2-R15.1p2").
 
-    :return: 'minor' if the FreeBSD minor version changes, 'release' if only the
-             GhostBSD release changes, or 'none' for patch level and package updates.
+    :return: 'minor' if the train or the FreeBSD minor version changes, 'release' if only the
+             GhostBSD major or minor release changes, or 'none' for GhostBSD patch, FreeBSD
+             patch level and package updates, which ship only as updates.
     """
     installed_parts = parse_version(installed)
     remote_parts = parse_version(remote)
     if not installed_parts or not remote_parts or remote_parts <= installed_parts:
         return 'none'
-    if remote_parts[2:] != installed_parts[2:]:
+    if remote_parts[3:] != installed_parts[3:]:
         return 'minor'
     if remote_parts[:2] != installed_parts[:2]:
         return 'release'
