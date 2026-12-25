@@ -127,7 +127,7 @@ setup(
     description="Update Manager For GhostBSD/FreeBSD",
     license='BSD',
     author='Eric Turgeon',
-    url='https://github/GhostBSD/update-station/',
+    url='https://github.com/GhostBSD/update-station/',
     package_dir={'': '.'},
     data_files=data_files,
     install_requires=['setuptools'],
