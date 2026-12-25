@@ -18,7 +18,7 @@ class Data:
         packages_dictionary: Dictionary that contains all the packages that are installed on the system.
         new_abi: String that indicates the new ABI of the system.
         new_version: String that indicates the new version of the system.
-        second_update: Boolean that indicates if the update-station should do 2 update.
+        second_update: Boolean that indicates if the update-station should do 2 updates.
         stop_pkg_refreshing: Boolean that indicates if the update-station should stop refreshing the packages.
         system_tray: Object that contains the system tray of the update-station.
         update_started: Boolean that indicates if the application has started updating the system.
